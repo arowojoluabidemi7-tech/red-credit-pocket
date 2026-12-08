@@ -23,6 +23,7 @@ export type Database = {
           id: string
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id?: string | null
@@ -58,6 +59,7 @@ export type Database = {
           user_id: string
           user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_id?: string | null
           admin_note?: string | null
@@ -116,6 +118,7 @@ export type Database = {
           referred_by: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           account_status?: Database["public"]["Enums"]["account_status"]
           balance?: number
@@ -167,6 +170,7 @@ export type Database = {
           support_whatsapp: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_name?: string
           account_number?: string
@@ -212,6 +216,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -235,6 +240,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_id?: string | null
           amount: number
