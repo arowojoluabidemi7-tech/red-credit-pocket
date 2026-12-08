@@ -18,6 +18,7 @@ import History from "./pages/History";
 import Withdraw from "./pages/Withdraw";
 import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
+import AdminPayments from "./pages/AdminPayments";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/support" element={<Support />} />
             <Route path="/history" element={<History />} />
             <Route path="/withdraw" element={<Withdraw />} />
+            <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

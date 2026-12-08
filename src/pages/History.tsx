@@ -4,6 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { useAuth } from '@/contexts/AuthContext';
 import { storage } from '@/lib/store';
+import { useQuery } from '@tanstack/react-query';
+import { db } from '@/lib/db';
+import { toast } from 'sonner';
+import { Copy } from 'lucide-react';
 import { COUNTRIES } from '@/lib/constants';
 import { Transaction } from '@/types';
 import { ArrowLeft, Gift, Coins, Phone, Wifi, ArrowDownCircle, Users, Clock, CheckCircle, XCircle } from 'lucide-react';
@@ -56,6 +60,16 @@ const History: React.FC = () => {
     }
   }, [user]);
 
+  const { data: pins = [] } = useQuery({
+    queryKey: ['pins', user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from('pins').select('id, pin, status, created_at').eq('user_id', user!.id).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as { id: string; pin: string; status: string; created_at: string }[];
+    },
+  });
+
   const filteredTransactions = filter === 'all' 
     ? transactions 
     : transactions.filter(t => t.type === filter);
@@ -89,6 +103,21 @@ const History: React.FC = () => {
             <p className="text-sm text-muted-foreground">{transactions.length} transactions</p>
           </div>
         </div>
+
+        {pins.length > 0 && (
+          <div className="space-y-2">
+            <h2 className="font-semibold">PIN History</h2>
+            {pins.map((p) => (
+              <div key={p.id} className="flex items-center justify-between bg-card rounded-xl p-3">
+                <div>
+                  <p className="font-mono font-bold">{p.pin}</p>
+                  <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString()} · {p.status}</p>
+                </div>
+                <button aria-label="Copy PIN" onClick={() => { navigator.clipboard.writeText(p.pin); toast.success('PIN copied!'); }} className="p-2 rounded-lg hover:bg-muted"><Copy size={18} /></button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Filters */}
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">

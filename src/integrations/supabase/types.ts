@@ -102,6 +102,42 @@ export type Database = {
           },
         ]
       }
+      pins: {
+        Row: {
+          created_at: string
+          deposit_id: string
+          id: string
+          pin: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deposit_id: string
+          id?: string
+          pin: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deposit_id?: string
+          id?: string
+          pin?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pins_deposit_id_fkey"
+            columns: ["deposit_id"]
+            isOneToOne: true
+            referencedRelation: "deposits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_status: Database["public"]["Enums"]["account_status"]
@@ -264,12 +300,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_deposit: { Args: { _deposit_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      reject_deposit: {
+        Args: { _deposit_id: string; _note?: string }
+        Returns: undefined
       }
     }
     Enums: {

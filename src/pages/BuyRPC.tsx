@@ -9,7 +9,6 @@ import { usePaymentDetails } from '@/hooks/usePaymentDetails';
 import { storage, generateId } from '@/lib/store';
 import { db } from '@/lib/db';
 import { normalizeWhatsapp } from '@/lib/constants';
-import { startReceiptReview } from '@/lib/paymentReview';
 import { ArrowLeft, Coins, Copy, CheckCircle, Upload, AlertTriangle, X, Clock, MessageCircle, Loader2, Lock, User as UserIcon, Mail, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -130,11 +129,23 @@ const BuyRPC: React.FC = () => {
     setStep('review');
   };
 
-  // Every new submission gets its own five-second display period.
+  // Stays pending until an admin approves or rejects; the PIN is generated on approval.
+  const [pin, setPin] = useState<string | null>(null);
   useEffect(() => {
     if (step !== 'review' || !depositId || depositStatus !== 'pending') return;
-    const timer = startReceiptReview(() => setDepositStatus('not_received'));
-    return () => clearTimeout(timer);
+    const check = async () => {
+      const { data } = await db.from('deposits').select('status, admin_note').eq('id', depositId).maybeSingle();
+      if (!data) return;
+      if (data.status === 'approved') {
+        const { data: p } = await db.from('pins').select('pin').eq('deposit_id', depositId).maybeSingle();
+        if (p?.pin) { setPin(p.pin); setDepositStatus('approved'); }
+      } else if (data.status === 'rejected') {
+        setAdminNote(data.admin_note); setDepositStatus('rejected');
+      }
+    };
+    check();
+    const t = setInterval(check, 4000);
+    return () => clearInterval(t);
   }, [step, depositId, depositStatus]);
 
   const resetPayment = () => {
@@ -143,6 +154,7 @@ const BuyRPC: React.FC = () => {
     setDepositId(null);
     setDepositStatus('pending');
     setAdminNote(null);
+    setPin(null);
     setStep('form');
   };
 
@@ -432,16 +444,16 @@ const BuyRPC: React.FC = () => {
           <div className="space-y-5 animate-scale-in py-4">
             {/* Access Code Card */}
             <div className="bg-red-50 rounded-2xl p-5 space-y-3 border border-red-100">
-              <p className="text-sm text-center text-red-500 font-medium">Your RPC Access Code:</p>
+              <p className="text-sm text-center text-red-500 font-medium">Your PIN:</p>
               <div className="flex items-center justify-center gap-3">
                 <div className="bg-white rounded-xl px-5 py-3 shadow-sm flex items-center gap-2">
-                  <span className="text-2xl font-mono font-bold text-black">{rpcCode}</span>
+                  <span className="text-2xl font-mono font-bold text-black">{pin}</span>
                 </div>
                 <button
-                  onClick={() => copyToClipboard(rpcCode, 'RPC code')}
+                  onClick={() => pin && copyToClipboard(pin, 'PIN')} aria-label="Copy PIN"
                   className="bg-white rounded-xl p-3 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
                 >
-                  {copied === 'RPC code' ? <CheckCircle size={20} className="text-green-500" /> : <Copy size={20} className="text-gray-600" />}
+                  {copied === 'PIN' ? <CheckCircle size={20} className="text-green-500" /> : <Copy size={20} className="text-gray-600" />}
                 </button>
               </div>
             </div>
